@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-font="large">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>مواعيد الري</title>
+<style>
+:root {
+  --bg: #0b1117; --surface: #131c26; --surface2: #1b2735;
+  --text: #f3f6fa; --muted: #a9b9cb; --border: #3a4f66;
+  --ok-bg: #113825; --ok-fg: #8ff0b6;
+  --soon-bg: #3b300c; --soon-fg: #ffdf80;
+  --today-bg: #5a2a0a; --today-fg: #ffb27a;
+  --late-bg: #561520; --late-fg: #ff9aa7;
+  --accent: #2f6df0; --accent-fg: #ffffff;
+  --danger: #b91c1c;
+}
+[data-theme="light"] {
+  --bg: #f4f6f8; --surface: #ffffff; --surface2: #eaeff4;
+  --text: #0b1220; --muted: #3f4d5f; --border: #8794a6;
+  --ok-bg: #d6f5e1; --ok-fg: #0f4a28;
+  --soon-bg: #fff2b3; --soon-fg: #5b3a00;
+  --today-bg: #ffe0c2; --today-fg: #6b2606;
+  --late-bg: #ffd5da; --late-fg: #7a0f1d;
+  --accent: #1a4fd1; --accent-fg: #ffffff;
+  --danger: #b91c1c;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 20px; }
+html[data-font="normal"] { font-size: 17px; }
+html[data-font="huge"] { font-size: 24px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+}
+button, input, select, textarea {
+  font: inherit; color: var(--text); background: var(--surface2);
+  border: 2px solid var(--border); border-radius: .7rem; padding: .5rem .7rem;
+}
+button { cursor: pointer; font-weight: 700; min-height: 2.8rem; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.danger { background: var(--danger); color: #fff; border-color: transparent; }
+.app { max-width: 46rem; margin: 0 auto; padding: 0 1rem 3rem; }
+.top {
+  position: sticky; top: 0; z-index: 10; background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  padding: .7rem 0; border-bottom: 2px solid var(--border);
+}
+h1 { font-size: 1.25rem; margin: 0; }
+h2 { margin: 0; font-size: 1.15rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+#gearBtn { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.banner {
+  margin: .8rem 0 0; padding: .7rem .9rem; border-radius: .8rem; font-weight: 700;
+  background: var(--late-bg); color: var(--late-fg); border: 2px solid var(--late-fg);
+}
+.summary {
+  margin: 1rem 0 .3rem; padding: .9rem 1rem; border-radius: 1rem; font-weight: 800;
+  font-size: 1.1rem; border: 2px solid var(--border); background: var(--surface);
+}
+.date-line { color: var(--muted); margin: .2rem 0 1rem; font-size: .9rem; }
+.card {
+  background: var(--surface); border: 2px solid var(--border); border-right-width: .6rem;
+  border-radius: 1.1rem; padding: 1rem; margin-bottom: 1rem; display: grid; gap: .6rem;
+}
+.s-ok { border-right-color: var(--ok-fg); }
+.s-soon { border-right-color: var(--soon-fg); }
+.s-today { border-right-color: var(--today-fg); }
+.s-late, .s-bad { border-right-color: var(--late-fg); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.land-title { font-size: 1.5rem; font-weight: 800; }
+.badge { padding: .25rem .8rem; border-radius: 999px; font-weight: 800; font-size: .85rem; white-space: nowrap; }
+.b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+.b-soon { background: var(--soon-bg); color: var(--soon-fg); }
+.b-today { background: var(--today-bg); color: var(--today-fg); }
+.b-late, .b-bad { background: var(--late-bg); color: var(--late-fg); }
+.headline { font-size: 1.7rem; font-weight: 900; margin: 0; line-height: 1.3; }
+.sub { margin: 0; color: var(--muted); font-size: .9rem; }
+.actions { display: grid; grid-template-columns: 2fr 1fr; gap: .6rem; margin-top: .3rem; }
+.water { min-height: 3.8rem; font-size: 1.25rem; }
+.panel {
+  background: var(--surface); border: 2px solid var(--border); border-radius: 1rem;
+  padding: 1rem; margin-top: 1rem; display: grid; gap: .8rem;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.log-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.log-item {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: .7rem;
+  padding: .55rem .8rem; display: flex; justify-content: space-between; gap: .6rem; font-size: .9rem;
+}
+.field { display: grid; gap: .3rem; font-size: .9rem; color: var(--muted); }
+.field input, .field select { color: var(--text); }
+.check { display: flex; gap: .6rem; align-items: flex-start; font-size: .95rem; }
+.check input { min-width: 1.4rem; min-height: 1.4rem; margin-top: .2rem; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.hint { margin: 0; color: var(--muted); font-size: .85rem; }
+.msg {
+  position: sticky; top: 3.7rem; z-index: 9; margin-top: .8rem; padding: .7rem .9rem;
+  border-radius: .8rem; font-weight: 700; border: 2px solid var(--border);
+}
+.msg.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-fg); }
+.msg.err { background: var(--late-bg); color: var(--late-fg); border-color: var(--late-fg); }
+.big { min-height: 3.6rem; font-size: 1.2rem; width: 100%; margin-top: 1rem; }
+textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; text-align: left; }
+.toast {
+  position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 50;
+  background: var(--surface2); color: var(--text); border: 2px solid var(--accent);
+  border-radius: 1rem; padding: .8rem 1.2rem; font-weight: 700; max-width: 92vw; text-align: center;
+}
+dialog {
+  background: var(--surface); color: var(--text); border: 2px solid var(--border);
+  border-radius: 1.1rem; padding: 1.2rem; width: calc(100% - 2rem); max-width: 26rem;
+}
+dialog::backdrop { background: rgba(0, 0, 0, .7); }
+dialog h3 { margin: 0 0 .5rem; font-size: 1.3rem; }
+dialog p { margin: 0; color: var(--muted); white-space: pre-line; }
+.dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.1rem; }
+.dialog-actions button { min-height: 3.4rem; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="mainView">
+    <header class="top">
+      <h1>💧 مواعيد الري</h1>
+      <div class="row">
+        <button id="themeBtn" type="button" aria-label="تبديل الثيم">🌓</button>
+        <button id="gearBtn" type="button" aria-label="الإعدادات (اضغط مطولًا)">⚙️</button>
+      </div>
+    </header>
+    <div id="banner" class="banner" role="alert" hidden></div>
+    <div id="summary" class="summary"></div>
+    <p id="dateLine" class="date-line"></p>
+    <section id="cards"></section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>آخر عمليات الري</h2>
+        <button id="undoBtn" type="button">↩️ تراجع عن آخر ري</button>
+      </div>
+      <ul id="logList" class="log-list"></ul>
+    </section>
+  </div>
+
+  <div id="settingsView" hidden>
+    <header class="top">
+      <h1>⚙️ الإعدادات</h1>
+      <button id="backBtn" type="button">← رجوع</button>
+    </header>
+    <div id="settingsMsg" class="msg" role="status" hidden></div>
+    <div id="landsForm"></div>
+
+    <section class="panel">
+      <h2>القواعد</h2>
+      <label class="field">طريقة حساب الموعد
+        <select id="calcRuleSel">
+          <option value="diff_equals_cycle">بعد عدد أيام الدورة من آخر ري (رُوي 12 والدورة 8 ← الموعد 20)</option>
+          <option value="day_index">يوم الري هو اليوم الأول (رُوي 12 والدورة 8 ← الموعد 19)</option>
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="cutoffChk">
+        <span>للأراضي الليلية والمختلطة: اليوم يبدأ الساعة 6 صباحًا بدل 12 منتصف الليل (الري بعد منتصف الليل يُسجَّل بتاريخ اليوم السابق)</span>
+      </label>
+      <label class="field">حجم الخط
+        <select id="fontSel">
+          <option value="normal">عادي</option>
+          <option value="large">كبير</option>
+          <option value="huge">ضخم</option>
+        </select>
+      </label>
+    </section>
+
+    <button id="saveSettingsBtn" type="button" class="primary big">💾 حفظ الإعدادات</button>
+
+    <section class="panel">
+      <h2>نقل البيانات بين الهواتف</h2>
+      <p class="hint">اضغط «تجهيز» ثم «نسخ»، وألصق النص في الهاتف الآخر واضغط «استيراد». تُحفظ الأحدث لكل أرض.</p>
+      <div class="row">
+        <button id="exportBtn" type="button">📤 تجهيز</button>
+        <button id="copyBtn" type="button">📋 نسخ</button>
+        <button id="importBtn" type="button">📥 استيراد</button>
+      </div>
+      <textarea id="syncArea" rows="6" dir="ltr" spellcheck="false"></textarea>
+    </section>
+
+    <section class="panel">
+      <h2>مسح البيانات</h2>
+      <p class="hint">يمسح التواريخ والسجل ويرجع الإعدادات للافتراضي (تُحفظ نسخة احتياطية قبل المسح).</p>
+      <button id="resetBtn" type="button" class="danger">🗑️ مسح كل البيانات</button>
+    </section>
+  </div>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="confirmDialog">
+  <form method="dialog">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmMessage"></p>
+    <div class="dialog-actions">
+      <button type="submit" value="cancel">إلغاء</button>
+      <button type="submit" id="confirmOk" value="ok" class="primary">تأكيد</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+
+const KEY = "irrigation_app_v1";
+const CUTOFF_HOUR = 6;
+const SHIFTS = { morning: "صباحًا", night: "ليلًا", mixed: "صباحًا وليلًا (مختلط)" };
+const RULES = ["diff_equals_cycle", "day_index"];
+const FONTS = ["normal", "large", "huge"];
+const MAX_LOGS = 50;
+
+let state = null;
+let loadProblem = null;
+let lastKey = "";
+let toastTimer = null;
+let formInputs = {};
+let ruleInputs = {};
+let suppressClick = false;
+let pressTimer = null;
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function isShift(v) { return Object.prototype.hasOwnProperty.call(SHIFTS, v); }
+
+/* ---------- التواريخ (محلية، بدون UTC) ---------- */
+function fmt(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + day;
+}
+function dayNum(str) {
+  if (typeof str !== "string") return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 2000 || y > 2100) return null;
+  const t = Date.UTC(y, mo - 1, d);
+  const dt = new Date(t);
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return t / 86400000;
+}
+function realToday() { return fmt(new Date()); }
+
+/* اليوم الزراعي: للأراضي الليلية/المختلطة يبدأ الساعة 6 صباحًا */
+function agriDate(land, now) {
+  const d = new Date(now.getTime());
+  const nightish = land.shift === "night" || land.shift === "mixed";
+  if (state.settings.nightCutoff && nightish && d.getHours() < CUTOFF_HOUR) d.setDate(d.getDate() - 1);
+  return fmt(d);
+}
+
+function daysText(n) {
+  if (n === 1) return "يوم";
+  if (n === 2) return "يومين";
+  if (n <= 10) return n + " أيام";
+  return n + " يومًا";
+}
+function sinceText(diff) {
+  if (diff === 0) return "اليوم";
+  if (diff === 1) return "أمس";
+  return "قبل " + daysText(diff);
+}
+
+/* ---------- الحالة ---------- */
+function defaultLands() {
+  return [
+    { id: "land_18", name: "أرض 18", cycleDays: 8, shift: "night",
+      note: "دور 1 (مختلط) — الموتور رقم 2، تأكد من البوابة قبل الفتح",
+      lastWateredDate: null, updatedAt: 0 },
+    { id: "land_amal", name: "أرض الأمل", cycleDays: 15, shift: "morning",
+      note: "الدور الثاني صباحًا لمدة 4 ساعات",
+      lastWateredDate: null, updatedAt: 0 }
+  ];
+}
+function defaultState() {
+  return {
+    settings: { calcRule: "diff_equals_cycle", nightCutoff: true, updatedAt: 0 },
+    lands: defaultLands(),
+    logs: [],
+    theme: "dark",
+    font: "large"
+  };
+}
+
+function lenientLand(raw, def, problems) {
+  const out = Object.assign({}, def);
+  if (!raw || typeof raw !== "object") return out;
+  const c = Number(raw.cycleDays);
+  if (Number.isInteger(c) && c >= 1 && c <= 365) out.cycleDays = c;
+  else problems.push("طول الدورة لـ " + def.name);
+  if (isShift(raw.shift)) out.shift = raw.shift;
+  if (typeof raw.note === "string") out.note = raw.note.slice(0, 200);
+  const d = raw.lastWateredDate;
+  if (typeof d === "string" && d) out.lastWateredDate = d;
+  else if (d === null || d === undefined || d === "") out.lastWateredDate = null;
+  else { out.lastWateredDate = null; problems.push("تاريخ آخر ري لـ " + def.name); }
+  out.updatedAt = Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : 0;
+  return out;
+}
+
+function cleanLog(l, lands) {
+  if (!l || typeof l !== "object") return null;
+  if (typeof l.id !== "string" || !l.id) return null;
+  const land = lands.find((x) => x.id === l.landId);
+  if (!land) return null;
+  if (dayNum(l.date) === null) return null;
+  const ts = Number(l.ts);
+  if (!Number.isFinite(ts)) return null;
+  let prev = l.prevDate;
+  if (prev === undefined || prev === "") prev = null;
+  if (prev !== null && dayNum(prev) === null) return null;
+  const pu = Number(l.prevUpdatedAt);
+  return {
+    id: l.id, landId: land.id,
+    landName: typeof l.landName === "string" && l.landName ? l.landName : land.name,
+    date: l.date, ts: ts, prevDate: prev,
+    prevUpdatedAt: Number.isFinite(pu) ? pu : 0
+  };
+}
+
+function loadState() {
+  const st = defaultState();
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); }
+  catch (e) { return { state: st, problem: "التخزين المحلي غير متاح على هذا الجهاز، لن تُحفظ البيانات." }; }
+  if (!raw) return { state: st, problem: null };
+  try {
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== "object" || !Array.isArray(p.lands)) throw new Error("bad shape");
+    const problems = [];
+    st.theme = p.theme === "light" ? "light" : "dark";
+    st.font = FONTS.indexOf(p.font) >= 0 ? p.font : "large";
+    const s = p.settings || {};
+    st.settings = {
+      calcRule: RULES.indexOf(s.calcRule) >= 0 ? s.calcRule : "diff_equals_cycle",
+      nightCutoff: s.nightCutoff !== false,
+      updatedAt: Number.isFinite(Number(s.updatedAt)) ? Number(s.updatedAt) : 0
+    };
+    st.lands = st.lands.map((def) => lenientLand(p.lands.find((x) => x && x.id === def.id), def, problems));
+    const logs = [];
+    if (Array.isArray(p.logs)) {
+      p.logs.forEach((l) => { const c = cleanLog(l, st.lands); if (c) logs.push(c); });
+    }
+    logs.sort((a, b) => b.ts - a.ts);
+    st.logs = logs.slice(0, MAX_LOGS);
+    return {
+      state: st,
+      problem: problems.length ? "بعض البيانات المحفوظة غير صالحة وتم إرجاعها للافتراضي: " + problems.join("، ") : null
+    };
+  } catch (e) {
+    try { localStorage.setItem(KEY + "_corrupt", raw); } catch (e2) { /* لا شيء */ }
+    return {
+      state: defaultState(),
+      problem: "تعذّر قراءة البيانات المحفوظة وتم الاحتفاظ بنسخة منها. التواريخ فارغة الآن، أدخلها من الإعدادات."
+    };
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch (e) {
+    loadProblem = "تعذّر حفظ البيانات على هذا الجهاز.";
+    showBanner();
+    return false;
+  }
+}
+
+/* ---------- التحقق الصارم (الحفظ والاستيراد) ---------- */
+function cleanLandStrict(raw, base) {
+  if (!raw || typeof raw !== "object") throw new Error("بيانات أرض غير صالحة");
+  const cycle = Number(raw.cycleDays);
+  if (!Number.isInteger(cycle) || cycle < 1 || cycle > 365) {
+    throw new Error("طول الدورة غير صالح في " + base.name + " (رقم صحيح من 1 إلى 365)");
+  }
+  if (!isShift(raw.shift)) throw new Error("الفترة غير صالحة في " + base.name);
+  let date = raw.lastWateredDate;
+  if (date === undefined || date === "") date = null;
+  if (date !== null) {
+    const n = dayNum(date);
+    if (n === null) throw new Error("تاريخ آخر ري غير صالح في " + base.name);
+    if (n > dayNum(realToday())) throw new Error("تاريخ آخر ري في المستقبل في " + base.name);
+  }
+  const u = Number(raw.updatedAt);
+  return {
+    id: base.id, name: base.name, cycleDays: cycle, shift: raw.shift,
+    note: String(raw.note === undefined || raw.note === null ? "" : raw.note).slice(0, 200),
+    lastWateredDate: date, updatedAt: Number.isFinite(u) ? u : 0
+  };
+}
+
+/* ---------- تقييم الحالة ---------- */
+function evaluate(land, todayStr, rule) {
+  const bad = (headline, since) => ({
+    land: land, rank: 0, over: 0, cls: "bad", badge: "راجع البيانات", headline: headline, since: since
+  });
+  if (land.lastWateredDate === null) return bad("لم يُحدَّد تاريخ آخر ري", "اضغط «تم الري» عند الري، أو حدّد التاريخ من الإعدادات");
+  const last = dayNum(land.lastWateredDate);
+  const today = dayNum(todayStr);
+  if (last === null || today === null) return bad("تاريخ آخر ري غير صالح", "التاريخ المحفوظ: " + land.lastWateredDate);
+  const diff = today - last;
+  if (diff < 0) return bad("تاريخ آخر ري في المستقبل", "التاريخ المحفوظ: " + land.lastWateredDate);
+  const since = "آخر ري: " + land.lastWateredDate + " (" + sinceText(diff) + ")";
+  const due = rule === "day_index" ? Math.max(1, land.cycleDays - 1) : land.cycleDays;
+  if (diff > due) {
+    const o = diff - due;
+    return { land: land, rank: 1, over: o, cls: "late", badge: "متأخر " + daysText(o), headline: "متأخر " + daysText(o) + " — اروي الآن", since: since };
+  }
+  if (diff === due) return { land: land, rank: 2, over: 0, cls: "today", badge: "اروي اليوم", headline: "اروي اليوم", since: since };
+  if (diff === due - 1) return { land: land, rank: 3, over: 0, cls: "soon", badge: "بكرة", headline: "الموعد بكرة", since: since };
+  const rem = due - diff;
+  return {
+    land: land, rank: 4, over: 0, cls: "ok", badge: "باقي " + daysText(rem),
+    headline: diff === 0 ? "تم الري اليوم ✓" : "لسه — باقي " + daysText(rem), since: since
+  };
+}
+function rankLands(now) {
+  const rule = state.settings.calcRule;
+  return state.lands
+    .map((l) => evaluate(l, agriDate(l, now), rule))
+    .sort((a, b) => a.rank - b.rank || b.over - a.over || a.land.cycleDays - b.land.cycleDays);
+}
+function renderKey(now) {
+  return fmt(now) + "|" + state.lands.map((l) => agriDate(l, now)).join("|");
+}
+
+/* ---------- واجهة مساعدة ---------- */
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+}
+function showBanner() {
+  const b = $("banner");
+  if (loadProblem) { b.textContent = loadProblem; b.hidden = false; }
+  else { b.textContent = ""; b.hidden = true; }
+}
+function confirmAction(title, message) {
+  return new Promise((resolve) => {
+    const dlg = $("confirmDialog");
+    if (typeof dlg.showModal !== "function") {
+      resolve(window.confirm(title + "\n" + message));
+      return;
+    }
+    if (dlg.open) { resolve(false); return; }
+    $("confirmTitle").textContent = title;
+    $("confirmMessage").textContent = message;
+    const onClose = () => {
+      dlg.removeEventListener("close", onClose);
+      resolve(dlg.returnValue === "ok");
+    };
+    dlg.addEventListener("close", onClose);
+    dlg.returnValue = "";
+    dlg.showModal();
+  });
+}
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) { toast(text); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ar-EG";
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+    toast("🔊 " + text);
+  } catch (e) { toast(text); }
+}
+function applyPrefs() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.documentElement.setAttribute("data-font", state.font);
+}
+function weekday(d) {
+  try { return new Intl.DateTimeFormat("ar-EG", { weekday: "long" }).format(d); }
+  catch (e) { return ""; }
+}
+function two(n) { return String(n).padStart(2, "0"); }
+
+/* ---------- الشاشة الرئيسية ---------- */
+function renderMain() {
+  applyPrefs();
+  const now = new Date();
+  $("dateLine").textContent = "اليوم: " + weekday(now) + " " + fmt(now);
+  showBanner();
+
+  const ranked = rankLands(now);
+  const top = ranked[0];
+  const sum = $("summary");
+  sum.textContent = top ? "الأولوية: " + top.land.name + " — " + top.badge : "لا توجد أراضٍ";
+  sum.className = "summary" + (top ? " b-" + top.cls : "");
+
+  const grid = $("cards");
+  grid.textContent = "";
+  ranked.forEach((item) => {
+    const land = item.land;
+    const meta = SHIFTS[land.shift] + (land.note ? " — " + land.note : "");
+    const card = el("article", "card s-" + item.cls);
+    const topRow = el("div", "card-top");
+    topRow.append(el("h2", "land-title", land.name), el("span", "badge b-" + item.cls, item.badge));
+    const actions = el("div", "actions");
+    const water = el("button", "primary water", "✅ تم الري");
+    water.type = "button";
+    water.addEventListener("click", () => doWater(land.id));
+    const sp = el("button", "", "🔊 اسمع");
+    sp.type = "button";
+    sp.addEventListener("click", () => speak(land.name + ". " + item.headline + ". " + item.since + ". " + meta));
+    actions.append(water, sp);
+    card.append(topRow, el("p", "headline", item.headline), el("p", "sub", item.since), el("p", "sub", meta), actions);
+    grid.appendChild(card);
+  });
+
+  const list = $("logList");
+  list.textContent = "";
+  if (state.logs.length === 0) {
+    list.appendChild(el("li", "log-item", "لا توجد عمليات ري مسجلة بعد"));
+  } else {
+    state.logs.slice(0, 6).forEach((l) => {
+      const t = new Date(l.ts);
+      const li = el("li", "log-item");
+      li.append(el("span", "", l.landName), el("span", "", l.date + "  " + two(t.getHours()) + ":" + two(t.getMinutes())));
+      list.appendChild(li);
+    });
+  }
+  $("undoBtn").disabled = state.logs.length === 0;
+  lastKey = renderKey(now);
+}
+
+async function doWater(landId) {
+  const land = state.lands.find((l) => l.id === landId);
+  if (!land) return;
+  const check = () => {
+    const rec = agriDate(land, new Date());
+    if (land.lastWateredDate !== null && dayNum(land.lastWateredDate) !== null && dayNum(land.lastWateredDate) >= dayNum(rec)) {
+      return { blocked: "سبق تسجيل ري " + land.name + " بتاريخ " + land.lastWateredDate };
+    }
+    return { rec: rec };
+  };
+  const first = check();
+  if (first.blocked) { toast(first.blocked); return; }
+  const cal = realToday();
+  const extra = first.rec !== cal ? "\nسيُسجَّل بتاريخ " + first.rec + " لأن الوقت قبل الساعة 6 صباحًا (لم يبدأ اليوم الجديد بعد)." : "";
+  const ok = await confirmAction("تأكيد الري", "هل رويت " + land.name + " فعلًا؟" + extra);
+  if (!ok) return;
+  const second = check();
+  if (second.blocked) { toast(second.blocked); return; }
+  const now = Date.now();
+  state.logs.unshift({
+    id: now + "_" + land.id, landId: land.id, landName: land.name, date: second.rec,
+    ts: now, prevDate: land.lastWateredDate, prevUpdatedAt: land.updatedAt
+  });
+  state.logs = state.logs.slice(0, MAX_LOGS);
+  land.lastWateredDate = second.rec;
+  land.updatedAt = now;
+  save();
+  renderMain();
+  toast("✅ تم تسجيل ري " + land.name + " بتاريخ " + second.rec);
+}
+
+async function undoLast() {
+  const entry = state.logs[0];
+  if (!entry) { toast("لا توجد عملية للتراجع عنها"); return; }
+  const land = state.lands.find((l) => l.id === entry.landId);
+  if (!land || land.lastWateredDate !== entry.date) {
+    toast("لا يمكن التراجع لأن بيانات الأرض تغيّرت بعد هذا الري");
+    return;
+  }
+  const ok = await confirmAction("التراجع عن آخر ري", "إلغاء تسجيل ري " + entry.landName + " بتاريخ " + entry.date + "؟");
+  if (!ok) return;
+  if (state.logs[0] !== entry || land.lastWateredDate !== entry.date) {
+    toast("تغيّرت البيانات أثناء التأكيد، لم يتم التراجع");
+    return;
+  }
+  land.lastWateredDate = entry.prevDate;
+  land.updatedAt = Date.now();
+  state.logs.shift();
+  save();
+  renderMain();
+  toast("↩️ تم التراجع عن ري " + entry.landName);
+}
+
+/* ---------- الإعدادات ---------- */
+function setMsg(text, kind) {
+  const m = $("settingsMsg");
+  m.textContent = text;
+  m.className = "msg " + kind;
+  m.hidden = false;
+  if (kind === "ok") toast(text);
+}
+function clearMsg() { const m = $("settingsMsg"); m.textContent = ""; m.hidden = true; }
+
+function openSettings() {
+  clearMsg();
+  const form = $("landsForm");
+  form.textContent = "";
+  formInputs = {};
+  const today = realToday();
+  state.lands.forEach((l) => {
+    const box = el("section", "panel");
+    box.appendChild(el("h2", "", l.name));
+    const cycle = el("input"); cycle.type = "number"; cycle.min = "1"; cycle.max = "365";
+    cycle.setAttribute("inputmode", "numeric"); cycle.value = String(l.cycleDays);
+    const date = el("input"); date.type = "date"; date.max = today;
+    date.value = l.lastWateredDate && dayNum(l.lastWateredDate) !== null ? l.lastWateredDate : "";
+    const shift = el("select");
+    Object.keys(SHIFTS).forEach((k) => { const o = el("option", "", SHIFTS[k]); o.value = k; shift.appendChild(o); });
+    shift.value = l.shift;
+    const note = el("input"); note.type = "text"; note.maxLength = 200; note.value = l.note;
+    const f = (label, input) => { const w = el("label", "field", label); w.appendChild(input); return w; };
+    const g = el("div", "grid2");
+    g.append(f("طول الدورة (أيام)", cycle), f("تاريخ آخر ري", date));
+    box.append(g, f("الفترة", shift), f("الدور / ملاحظة للوالد", note));
+    form.appendChild(box);
+    formInputs[l.id] = { cycle: cycle, date: date, shift: shift, note: note };
+  });
+  $("calcRuleSel").value = state.settings.calcRule;
+  $("cutoffChk").checked = state.settings.nightCutoff;
+  $("fontSel").value = state.font;
+  $("syncArea").value = "";
+  $("mainView").hidden = true;
+  $("settingsView").hidden = false;
+  if (window.scrollTo) window.scrollTo(0, 0);
+}
+function closeSettings() {
+  $("settingsView").hidden = true;
+  $("mainView").hidden = false;
+  renderMain();
+}
+
+function saveSettings() {
+  clearMsg();
+  try {
+    const now = Date.now();
+    const newLands = state.lands.map((l) => {
+      const i = formInputs[l.id];
+      const c = cleanLandStrict({
+        cycleDays: i.cycle.value, shift: i.shift.value,
+        lastWateredDate: i.date.value || null, note: i.note.value, updatedAt: l.updatedAt
+      }, l);
+      const changed = c.cycleDays !== l.cycleDays || c.shift !== l.shift ||
+        c.lastWateredDate !== l.lastWateredDate || c.note !== l.note;
+      if (changed) c.updatedAt = now;
+      return c;
+    });
+    const rule = $("calcRuleSel").value === "day_index" ? "day_index" : "diff_equals_cycle";
+    const cutoff = $("cutoffChk").checked;
+    const font = FONTS.indexOf($("fontSel").value) >= 0 ? $("fontSel").value : "large";
+    state.lands = newLands;
+    if (rule !== state.settings.calcRule || cutoff !== state.settings.nightCutoff) {
+      state.settings = { calcRule: rule, nightCutoff: cutoff, updatedAt: now };
+    }
+    state.font = font;
+    applyPrefs();
+    save();
+    setMsg("تم الحفظ ✓", "ok");
+  } catch (e) {
+    setMsg(e.message + " — لم يُحفظ شيء.", "err");
+  }
+}
+
+function exportJson() {
+  const payload = {
+    app: "irrigation", version: 1, exportedAt: Date.now(),
+    settings: state.settings, lands: state.lands, logs: state.logs.slice(0, 30)
+  };
+  $("syncArea").value = JSON.stringify(payload, null, 2);
+}
+async function copyJson() {
+  exportJson();
+  const ta = $("syncArea");
+  try {
+    await navigator.clipboard.writeText(ta.value);
+    toast("تم النسخ ✓");
+  } catch (e) {
+    try { ta.focus(); ta.select(); document.execCommand("copy"); toast("تم النسخ ✓"); }
+    catch (e2) { toast("حدّد النص وانسخه يدويًا"); }
+  }
+}
+
+function importJson() {
+  clearMsg();
+  let p;
+  try { p = JSON.parse($("syncArea").value.trim()); }
+  catch (e) { setMsg("صيغة JSON غير صالحة — لم يتغيّر شيء.", "err"); return; }
+  try {
+    if (!p || typeof p !== "object" || !Array.isArray(p.lands)) throw new Error("الملف لا يحتوي بيانات أراضٍ");
+    const incoming = new Map();
+    p.lands.forEach((raw) => {
+      const base = state.lands.find((l) => raw && l.id === raw.id);
+      if (!base) throw new Error("أرض غير معروفة في الملف");
+      incoming.set(base.id, cleanLandStrict(raw, base));
+    });
+    let inSettings = null;
+    if (p.settings !== undefined) {
+      const s = p.settings;
+      if (!s || typeof s !== "object" || RULES.indexOf(s.calcRule) < 0) throw new Error("إعدادات غير صالحة في الملف");
+      inSettings = {
+        calcRule: s.calcRule, nightCutoff: s.nightCutoff !== false,
+        updatedAt: Number.isFinite(Number(s.updatedAt)) ? Number(s.updatedAt) : 0
+      };
+    }
+    const inLogs = [];
+    if (p.logs !== undefined) {
+      if (!Array.isArray(p.logs)) throw new Error("السجل غير صالح في الملف");
+      p.logs.forEach((l) => {
+        const c = cleanLog(l, state.lands);
+        if (!c) throw new Error("سجل غير صالح في الملف");
+        inLogs.push(c);
+      });
+    }
+    /* كل شيء صالح: نطبّق الآن */
+    let updated = 0, kept = 0, added = 0;
+    state.lands = state.lands.map((l) => {
+      const inc = incoming.get(l.id);
+      if (!inc) return l;
+      if (inc.updatedAt > l.updatedAt) { updated++; return inc; }
+      kept++;
+      return l;
+    });
+    if (inSettings && inSettings.updatedAt > state.settings.updatedAt) state.settings = inSettings;
+    const have = new Set(state.logs.map((l) => l.id));
+    inLogs.forEach((l) => { if (!have.has(l.id)) { have.add(l.id); state.logs.push(l); added++; } });
+    state.logs.sort((a, b) => b.ts - a.ts);
+    state.logs = state.logs.slice(0, MAX_LOGS);
+    save();
+    $("calcRuleSel").value = state.settings.calcRule;
+    $("cutoffChk").checked = state.settings.nightCutoff;
+    setMsg("تم الاستيراد: حُدّثت " + updated + " أرض، وأُبقيت " + kept + " لأن بياناتها هنا أحدث، وأضيف " + added + " سجل. أعد فتح الإعدادات لرؤية القيم.", "ok");
+  } catch (e) {
+    setMsg("فشل الاستيراد: " + e.message + " — لم يتغيّر شيء.", "err");
+  }
+}
+
+async function resetAll() {
+  const ok = await confirmAction("مسح كل البيانات", "سيتم مسح التواريخ والسجل والإعدادات. تُحفظ نسخة احتياطية أولًا. متأكد؟");
+  if (!ok) return;
+  try { localStorage.setItem(KEY + "_before_reset", JSON.stringify(state)); } catch (e) { /* لا شيء */ }
+  const keepTheme = state.theme;
+  const keepFont = state.font;
+  state = defaultState();
+  state.theme = keepTheme;
+  state.font = keepFont;
+  loadProblem = null;
+  save();
+  closeSettings();
+  toast("تم مسح البيانات");
+}
+
+/* ---------- الربط ---------- */
+function tick() {
+  if (!state) return;
+  if (!$("mainView").hidden && renderKey(new Date()) !== lastKey) renderMain();
+}
+
+$("themeBtn").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  applyPrefs();
+  save();
+});
+const gear = $("gearBtn");
+gear.addEventListener("pointerdown", () => {
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(() => { pressTimer = null; suppressClick = true; openSettings(); }, 1200);
+});
+["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
+  gear.addEventListener(ev, () => { clearTimeout(pressTimer); pressTimer = null; });
+});
+gear.addEventListener("click", (ev) => {
+  if (suppressClick) { suppressClick = false; return; }
+  if (ev && ev.shiftKey) openSettings();
+  else toast("اضغط مطولًا على ⚙️ لفتح الإعدادات");
+});
+gear.addEventListener("contextmenu", (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); });
+$("backBtn").addEventListener("click", closeSettings);
+$("undoBtn").addEventListener("click", undoLast);
+$("saveSettingsBtn").addEventListener("click", saveSettings);
+$("exportBtn").addEventListener("click", exportJson);
+$("copyBtn").addEventListener("click", copyJson);
+$("importBtn").addEventListener("click", importJson);
+$("resetBtn").addEventListener("click", resetAll);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !$("mainView").hidden) renderMain();
+});
+setInterval(tick, 30000);
+
+(function init() {
+  const r = loadState();
+  state = r.state;
+  loadProblem = r.problem;
+  renderMain();
+})();
+</script>
+</body>
+</html>

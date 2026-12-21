@@ -1,0 +1,6 @@
+{
+  "appId": "com.irrigation.app",
+  "appName": "مواعيد الري",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
